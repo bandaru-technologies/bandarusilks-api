@@ -1,0 +1,35 @@
+server:
+  # Render injects PORT at runtime; local dev falls back to 8080.
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: bandarusilks-api
+  datasource:
+    # Local dev defaults to the local Postgres instance; in production (Render) this
+    # is composed from DB_HOST/DB_PORT/DB_NAME, which render.yaml wires up automatically
+    # from the managed database (Render doesn't expose a ready-made JDBC URL).
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:live}?sslmode=${DB_SSL_MODE:disable}
+    username: ${SPRING_DATASOURCE_USERNAME:manbanda}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+jwt:
+  # Dev-only secret. Override with the JWT_SECRET env var in real deployments.
+  secret: ${JWT_SECRET:dev-only-change-me-dev-only-change-me-32+chars}
+  # Currently 60000 = 1 minute, set deliberately for token-expiry testing. Bump this
+  # (e.g. 86400000 = 1 day) before real shopping/checkout use, or set JWT_EXPIRATION_MS.
+  expiration-ms: ${JWT_EXPIRATION_MS:60000} # 1 minute
+
+razorpay:
+  # Test-mode keys. Get real ones from the Razorpay dashboard and set via env vars.
+  key-id: ${RAZORPAY_KEY_ID:rzp_test_placeholder}
+  key-secret: ${RAZORPAY_KEY_SECRET:placeholder_secret}
+
+cors:
+  # Comma-separated. Set CORS_ALLOWED_ORIGINS on Render to the deployed Netlify URL,
+  # e.g. https://bandarusilks.netlify.app
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174}

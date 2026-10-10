@@ -1,0 +1,46 @@
+databases:
+  - name: bandarusilks-db
+    plan: free
+    databaseName: bandarusilks
+    user: bandarusilks
+
+services:
+  - type: web
+    name: bandarusilks-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: bandarusilks-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: bandarusilks-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: bandarusilks-db
+          property: database
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: bandarusilks-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: bandarusilks-db
+          property: password
+      - key: DB_SSL_MODE
+        value: require
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MS
+        value: "86400000" # 1 day; the app defaults to 60000 (1 min) which is testing-only
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://bandarusilks.netlify.app
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
