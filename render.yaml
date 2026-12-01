@@ -39,7 +39,7 @@ services:
       - key: JWT_EXPIRATION_MS
         value: "86400000" # 1 day; the app defaults to 60000 (1 min) which is testing-only
       - key: CORS_ALLOWED_ORIGINS
-        value: https://bandarusilks.netlify.app
+        value: https://bandarusilks-664.netlify.app,https://bandarusilks-admin.netlify.app
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
