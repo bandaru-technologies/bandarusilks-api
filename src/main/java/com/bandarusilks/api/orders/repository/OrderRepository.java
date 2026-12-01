@@ -16,4 +16,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByStatusNotOrderByCreatedAtDesc(OrderStatus status);
 
     Optional<Order> findByRazorpayOrderId(String razorpayOrderId);
+
+    long countByStatusNot(OrderStatus status);
+
+    long countByStatusNotAndCreatedAtGreaterThanEqual(OrderStatus status, java.time.Instant from);
 }

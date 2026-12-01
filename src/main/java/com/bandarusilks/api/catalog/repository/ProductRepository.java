@@ -24,4 +24,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> search(@Param("categorySlug") String categorySlug,
                           @Param("search") String search,
                           Pageable pageable);
+
+    long countByStockQuantityLessThan(Integer qty);
+
+    java.util.List<Product> findByStockQuantityLessThanOrderByStockQuantityAsc(Integer qty);
 }
