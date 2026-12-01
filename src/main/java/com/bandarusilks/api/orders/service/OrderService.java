@@ -1,6 +1,7 @@
 package com.bandarusilks.api.orders.service;
 
 import com.bandarusilks.api.orders.dto.AddressDto;
+import com.bandarusilks.api.orders.dto.AdminOrderDto;
 import com.bandarusilks.api.orders.dto.CreateOrderRequest;
 import com.bandarusilks.api.orders.dto.CreateOrderResponse;
 import com.bandarusilks.api.orders.dto.OrderDto;
@@ -120,6 +121,21 @@ public class OrderService {
 
     public List<OrderDto> findAll(User user) {
         return orderRepository.findByUserOrderByCreatedAtDesc(user).stream().map(this::toDto).toList();
+    }
+
+    /** Orders customers have actually placed (excludes unpaid carts-in-checkout), newest first. */
+    @Transactional(readOnly = true)
+    public List<AdminOrderDto> findAllForAdmin() {
+        return orderRepository.findByStatusNotOrderByCreatedAtDesc(OrderStatus.CREATED).stream()
+                .map(o -> new AdminOrderDto(o.getId(), o.getOrderNumber(), o.getStatus(), o.getTotalAmount(),
+                        o.getItems().stream()
+                                .map(i -> new OrderItemDto(i.getProduct() != null ? i.getProduct().getId() : null,
+                                        i.getProductName(), i.getUnitPrice(), i.getQuantity()))
+                                .toList(),
+                        o.getUser().getUsername(), o.getShipFullName(), o.getShipPhone(), o.getShipLine1(),
+                        o.getShipLine2(), o.getShipCity(), o.getShipState(), o.getShipPincode(),
+                        o.getRazorpayPaymentId(), o.getCreatedAt()))
+                .toList();
     }
 
     public OrderDto findOne(User user, Long id) {
