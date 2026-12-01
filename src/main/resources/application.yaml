@@ -33,3 +33,7 @@ cors:
   # Comma-separated. Set CORS_ALLOWED_ORIGINS on Render to the deployed Netlify URL,
   # e.g. https://bandarusilks.netlify.app
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174}
+
+admin:
+  # Comma-separated usernames allowed to manage products (ROLE_ADMIN).
+  usernames: ${ADMIN_USERNAMES:}
