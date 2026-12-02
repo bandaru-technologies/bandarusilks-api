@@ -60,6 +60,16 @@ public class ProductService {
         return toDto(productRepository.save(p));
     }
 
+    public ProductDto updateStock(Long id, Integer stock) {
+        if (stock == null || stock < 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Stock must be 0 or more");
+        }
+        Product p = productRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found: " + id));
+        p.setStockQuantity(stock);
+        return toDto(productRepository.save(p));
+    }
+
     public void delete(Long id) {
         if (!productRepository.existsById(id)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Product not found: " + id);
@@ -114,7 +124,7 @@ public class ProductService {
         return (s == null || s.isBlank()) ? null : s;
     }
 
-    private ProductDto toDto(Product p) {
+    public ProductDto toDto(Product p) {
         return new ProductDto(
                 p.getId(),
                 p.getSlug(),

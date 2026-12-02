@@ -7,6 +7,9 @@ import com.bandarusilks.api.orders.model.OrderStatus;
 import com.bandarusilks.api.orders.repository.OrderRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,8 +26,11 @@ public class AdminStatsController {
 
     public record LowStockItem(Long id, String name, Integer stockQuantity) {}
 
+    public record DaySales(String date, long orders, BigDecimal revenue) {}
+
     public record Stats(long totalOrders, long todayOrders, long totalProducts, long totalUsers,
-                        long lowStockCount, List<LowStockItem> lowStock) {}
+                        long lowStockCount, List<LowStockItem> lowStock,
+                        BigDecimal totalRevenue, BigDecimal todayRevenue, List<DaySales> dailySales) {}
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
@@ -37,11 +43,33 @@ public class AdminStatsController {
                 .findByStockQuantityLessThanOrderByStockQuantityAsc(LOW_STOCK).stream()
                 .map((Product p) -> new LowStockItem(p.getId(), p.getName(), p.getStockQuantity()))
                 .toList();
+        var zone = ZoneId.of("Asia/Kolkata");
+        var today = LocalDate.now(zone);
+        var paid = orderRepository.findByStatusNotOrderByCreatedAtDesc(OrderStatus.CREATED).stream()
+                .filter(o -> o.getStatus() != OrderStatus.PAYMENT_FAILED && o.getStatus() != OrderStatus.CANCELLED)
+                .toList();
+        BigDecimal total = BigDecimal.ZERO;
+        BigDecimal todayRev = BigDecimal.ZERO;
+        var perDayRev = new java.util.HashMap<LocalDate, BigDecimal>();
+        var perDayCount = new java.util.HashMap<LocalDate, Long>();
+        for (var o : paid) {
+            LocalDate d = o.getCreatedAt().atZone(zone).toLocalDate();
+            total = total.add(o.getTotalAmount());
+            if (d.equals(today)) todayRev = todayRev.add(o.getTotalAmount());
+            perDayRev.merge(d, o.getTotalAmount(), BigDecimal::add);
+            perDayCount.merge(d, 1L, Long::sum);
+        }
+        List<DaySales> daily = new ArrayList<>();
+        for (int i = 13; i >= 0; i--) {
+            LocalDate d = today.minusDays(i);
+            daily.add(new DaySales(d.toString(), perDayCount.getOrDefault(d, 0L),
+                    perDayRev.getOrDefault(d, BigDecimal.ZERO)));
+        }
         return new Stats(
                 orderRepository.countByStatusNot(OrderStatus.CREATED),
                 orderRepository.countByStatusNotAndCreatedAtGreaterThanEqual(OrderStatus.CREATED, startOfDay),
                 productRepository.count(),
                 userRepository.count(),
-                low.size(), low);
+                low.size(), low, total, todayRev, daily);
     }
 }

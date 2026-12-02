@@ -33,6 +33,13 @@ public class AdminProductController {
         return productService.update(id, request);
     }
 
+    public record StockRequest(Integer stockQuantity) {}
+
+    @PutMapping("/{id}/stock")
+    public ProductDto updateStock(@PathVariable Long id, @RequestBody StockRequest request) {
+        return productService.updateStock(id, request.stockQuantity());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
