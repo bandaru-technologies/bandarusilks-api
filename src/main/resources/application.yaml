@@ -12,6 +12,10 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:live}?sslmode=${DB_SSL_MODE:disable}
     username: ${SPRING_DATASOURCE_USERNAME:manbanda}
     password: ${SPRING_DATASOURCE_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   jpa:
     hibernate:
       ddl-auto: update

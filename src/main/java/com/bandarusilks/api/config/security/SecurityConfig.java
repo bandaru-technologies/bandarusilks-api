@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(org.springframework.http.HttpMethod.GET,
-                                "/api/products/**", "/api/categories/**", "/api/sitemap.xml").permitAll()
+                                "/api/products/**", "/api/categories/**", "/api/sitemap.xml", "/api/images/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
